@@ -1,0 +1,5 @@
+apiVersion: v1
+appVersion: "1.0"
+description: This is a great description
+name: ms-security-audit
+version: 0.0.1

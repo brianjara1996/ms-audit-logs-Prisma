@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!-- Maven Project Object Model
+(POM) for a Spring Boot Microservice --><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<!-- Maven Model Version -->
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Parent POM -->
+	<parent>
+		<groupId>com.prismamp.archetype</groupId>
+		<artifactId>java-spring-boot-mvn-booster</artifactId>
+		<version>1.15.0</version>
+		<relativePath/>
+	</parent>
+
+	<!-- Project Coordinates -->
+	<groupId>com.prismamp</groupId>
+	<artifactId>ms-security-audit</artifactId>
+	<version>0.3.1-SNAPSHOT</version>
+	<name>ms-security-audit</name>
+	<description>This is a great description</description>
+	
+	<properties>
+		<java.version>21</java.version>
+		<jacoco.version>0.8.11</jacoco.version>
+		<sonar.version>3.7.0.1746</sonar.version>
+		<coverage.ratio>0</coverage.ratio>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.microsoft.sqlserver</groupId>
+			<artifactId>mssql-jdbc</artifactId>			
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/io.jsonwebtoken/jjwt-api -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.11.1</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.11.1</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.11.1</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Springdoc OpenAPI Starter WebMVC UI: Starter for generating OpenAPI
+		documentation with Swagger UI -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+		</dependency>
+
+		<!-- Spring Boot Starter Web: Starter for building web applications
+		using Spring MVC -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+			<exclusions>        <!-- Exclude the default Tomcat container -->
+				<exclusion>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-starter-tomcat</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- Spring Boot Starter Jetty: Starter for using Jetty as the embedded
+		servlet container -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jetty</artifactId>
+		</dependency>
+
+		<!-- This is the dependency for spring-data-commons which provides
+		common implementation classes and interfaces -->
+		<dependency>
+			<groupId>org.springframework.data</groupId>
+			<artifactId>spring-data-commons</artifactId>
+		</dependency>
+
+		<!-- Dependency for provide in-memory databases -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Java Persistence API dependency for improve the implementation of
+		data access layers -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-configuration-processor</artifactId>
+			<optional>true</optional>
+		</dependency>
+	</dependencies>
+
+	<!-- Project Build Configuration -->
+	<build>
+		<!-- Plugins -->
+		<plugins>
+			<!-- Maven Tiles Plugin: allows a modular, composition based
+			approach to Apache Maven builds -->
+			<plugin>
+				<groupId>io.repaint.maven</groupId>
+				<artifactId>tiles-maven-plugin</artifactId>
+				<version>${tiles-maven-plugin.version}</version>
+				<extensions>true</extensions>
+				<configuration>
+					<!-- Tiles -->
+					<tiles>
+						<!-- Acceptance tile: contains the configuration related
+						to unit and integration tests -->
+						<tile>
+							com.prismamp.archetype:acceptance-tile:${acceptance-testing-tile.version}</tile>
+						<!-- Codestyle tile: contains plugins for formatting and
+						checking code style -->
+						<tile>
+							com.prismamp.archetype:codestyle-tile:${codestyle-tile.version}</tile>
+						<!-- Compiler tile: contains the plugins used to compile
+						the sources of the project -->
+						<tile>
+							com.prismamp.archetype:compiler-tile:${compiler-tile.version}</tile>
+						<!-- Project Config tile: executes Ant tasks for copy
+						hooks on .git directory -->
+						<tile>
+							com.prismamp.archetype:project-config-tile:${project-config-tile.version}</tile>
+						<!-- Quality tile: contains the plugin for integrates
+						Maven with SonarQube for code analysis -->
+						<tile>
+							com.prismamp.archetype:quality-tile:${quality-tile.version}</tile>
+					</tiles>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+	<profiles>
+		<profile>
+			<id>default</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>${jacoco.version}</version>
+						<configuration>
+							<excludes>
+								<exclude>**/model/**</exclude>
+								<exclude>**/dto/**</exclude>
+							</excludes>
+						</configuration>
+						<executions>
+							<execution>
+								<goals>
+									<goal>prepare-agent</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>generate-code-coverage-report</id>
+								<phase>test</phase>
+								<goals>
+									<goal>report</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>check</id>
+								<phase>test</phase>
+								<goals>
+									<goal>check</goal>
+								</goals>
+								<configuration>
+									<rules>
+										<rule>
+											<element>CLASS</element>
+											<limits>
+												<limit>
+													<counter>LINE</counter>
+													<value>COVEREDRATIO</value>
+													<minimum>${coverage.ratio}</minimum>
+												</limit>
+											</limits>
+										</rule>
+									</rules>
+									<haltOnFailure>true</haltOnFailure>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.sonarsource.scanner.maven</groupId>
+						<artifactId>sonar-maven-plugin</artifactId>
+						<version>${sonar.version}</version>
+					</plugin>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<configuration>
+							<excludes>
+								<exclude>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</exclude>
+							</excludes>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+</project>

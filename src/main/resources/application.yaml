@@ -1,0 +1,104 @@
+server:
+  servlet:
+    context-path: /v1/audit
+  port: 8405
+  compression:
+    enabled: true
+    min-response-size: 2048
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+version:
+  seed: 1.5.0
+  app: @project.version@
+
+spring:
+  output:
+    ansi.enabled: ALWAYS
+  application:
+    name: ms-security-audit
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  web:
+    resources:
+      add-mappings: false
+  banner:
+    location: classpath:banner.txt
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASS}
+  jpa:
+    database: sql-server
+    show-sql: true
+    defer-datasource-initialization: true    
+    hibernate:
+      ddl-auto: none    
+
+springdoc:
+  show-actuator: false
+  api-docs:
+    path: /api-docs
+  default-produces-media-type: application/json
+
+documentation:
+  openapi:
+    info:
+      prefix: ${API_PREFIX:SEED}
+      title: Sample API
+      description: Sample API documentation
+      version: @project.version@
+      contact:
+        name: Prisma Medios de Pago
+        email: support@prismamp.com
+    healthcheck:
+      path: /health/liveness
+      tag: Health Check
+      summary: Liveness check
+      description: Liveness check for the application
+
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState 
+
+
+logbook:
+  predicate:
+    exclude:
+      - path: "**/health/**"
+      - path: "**/todos/**"
+  filter.enabled: true
+  secure-filter.enabled: true
+  format.style: ${LOGGER_REQUEST_FORMAT_STYLE:json}
+  strategy: body-only-if-status-at-least
+  minimum-status: 200
+  obfuscate:
+    headers: ${LOGGER_OBFUSCATE_HEADERS:Authorization,X-Secret}
+    parameters: ${LOGGER_OBFUSCATE_PARAMETERS:access_token,password}
+    json-body-fields: ${LOGGER_OBFUSCATE_BODY:password,secret}
+  write:
+    chunk-size: 100000
+
+otel:
+  propagators:
+    - tracecontext
+    - b3
+    - xray
+  traces:
+    exporter: console
+  metrics:
+    exporter: none
+  logs:
+    exporter: none
+  resource:
+    attributes:
+      deployment.environment: dev
+      service:
+        name: ms-security-audit
+  exclude:
+    paths: ${OTEL_EXCLUDE_PATHS:/health,/api-docs,/todos/1}
+
+app:
+  secret-jwt: ${SECRET_JWT:secret}
