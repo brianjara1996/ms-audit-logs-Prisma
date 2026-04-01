@@ -43,15 +43,24 @@ public class LogControllerTests {
     ELog action = ELog.INFO;
     String username = "aUsername";
     String applicationCode = "USERS_ADMIN_APP";
+    String entity = "user";
+    String affectedUser = "otherUsername";
     String description = "Obtener grupos";
     AuditLogRequest auditLogRequest =
-        new AuditLogRequest(action, username, applicationCode, description);
+        new AuditLogRequest(action, username, applicationCode, entity, affectedUser, description);
     doNothing()
         .when(logService)
-        .createLog(any(ELog.class), any(String.class), any(String.class), any(String.class));
+        .createLog(
+            any(ELog.class),
+            any(String.class),
+            any(String.class),
+            any(String.class),
+            any(String.class),
+            any(String.class));
 
     this.logController.createLog(auditLogRequest);
-    verify(logService, times(1)).createLog(action, username, applicationCode, description);
+    verify(logService, times(1))
+        .createLog(action, username, applicationCode, entity, affectedUser, description);
   }
 
   @Test
@@ -66,24 +75,47 @@ public class LogControllerTests {
     logReturned.setApplicationCode(applicationCode);
     logReturned.setDescription(description);
     when(logService.getLogs(
+            any(Long.class),
             any(Date.class),
             any(Date.class),
             any(String.class),
             any(ELog.class),
+            any(String.class),
+            any(String.class),
             any(String.class),
             any(String.class)))
         .thenReturn(List.of(logReturned));
 
     Date fromDate = new Date(1763000000);
     Date toDate = new Date(1763001000);
-    String applicationId = "appId";
+    Long auditEventId = 1L;
+    String entity = "appId";
+    String affectedUser = "otherUsername";
+    String descriptionFilter = "Obtener grupos";
     List<Log> results =
         this.logController.getLogs(
-            fromDate, toDate, applicationId, action, username, applicationCode);
+            auditEventId,
+            fromDate,
+            toDate,
+            entity,
+            action,
+            username,
+            applicationCode,
+            affectedUser,
+            descriptionFilter);
     Assertions.assertEquals(1, results.size());
     Assertions.assertEquals(action, results.getFirst().getAction());
     Assertions.assertEquals(username, results.getFirst().getUsername());
     verify(logService, times(1))
-        .getLogs(fromDate, toDate, applicationId, action, username, applicationCode);
+        .getLogs(
+            auditEventId,
+            fromDate,
+            toDate,
+            entity,
+            action,
+            username,
+            applicationCode,
+            affectedUser,
+            descriptionFilter);
   }
 }

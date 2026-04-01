@@ -15,16 +15,34 @@ public class LogService {
   @Autowired LogRepository logRepository;
 
   public List<Log> getLogs(
+      Long auditEventId,
       Date from,
       Date to,
-      String applicationId,
+      String entity,
       ELog action,
-      String username,
-      String applicationCode) {
-    return logRepository.getLogs(from, to, applicationId, action, username, applicationCode);
+      String performedBy,
+      String applicationCode,
+      String affectedUser,
+      String description) {
+    return logRepository.getLogs(
+        auditEventId,
+        from,
+        to,
+        entity,
+        action,
+        performedBy,
+        applicationCode,
+        affectedUser,
+        description);
   }
 
-  public void createLog(ELog action, String username, String applicationCode, String description) {
+  public void createLog(
+      ELog action,
+      String username,
+      String applicationCode,
+      String entity,
+      String affectedUser,
+      String description) {
     if (action == null || username == null || applicationCode == null || description == null) {
       throw new BusinessException("Alguno de los campos es null.");
     }
@@ -32,6 +50,8 @@ public class LogService {
     log.setAction(action);
     log.setUsername(username);
     log.setApplicationCode(applicationCode);
+    log.setEntity(entity);
+    log.setAffectedUser(affectedUser);
     log.setDescription(description);
     logRepository.save(log);
   }

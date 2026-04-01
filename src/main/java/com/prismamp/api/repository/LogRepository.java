@@ -14,21 +14,27 @@ public interface LogRepository extends JpaRepository<Log, Long> {
 
   @Query(
       value =
-          "SELECT new com.prismamp.api.repository.model.Log(L.id, L.applicationId, "
-              + "L.timestamp, L.action, L.username, L.applicationCode, L.description) "
+          "SELECT new com.prismamp.api.repository.model.Log(L.id, L.entity, "
+              + "L.timestamp, L.action, L.username, L.applicationCode, L.affectedUser, L.description) "
               + "FROM Log L WHERE "
-              + "( :applicationId IS NULL OR L.applicationId = :applicationId) AND"
+              + "( :auditEventId IS NULL OR L.id = :auditEventId) AND "
+              + "( :entity IS NULL OR L.entity = :entity) AND"
               + "( :from IS NULL OR L.timestamp >= :from ) AND "
               + "( :to IS NULL OR L.timestamp <= :to ) AND "
               + "( :action IS NULL OR L.action = :action ) AND "
-              + "( :username IS NULL OR L.username = :username ) AND "
-              + "( :applicationCode IS NULL OR L.applicationCode = :applicationCode )",
+              + "( :performedBy IS NULL OR L.username = :performedBy ) AND "
+              + "( :applicationCode IS NULL OR L.applicationCode = :applicationCode ) AND "
+              + "( :affectedUser IS NULL OR L.affectedUser = :affectedUser ) AND "
+              + "( :description IS NULL OR L.description = :description )",
       nativeQuery = false)
   List<Log> getLogs(
+      @Param("auditEventId") Long auditEventId,
       @Param("from") Date from,
       @Param("to") Date to,
-      @Param("applicationId") String applicationId,
+      @Param("entity") String entity,
       @Param("action") ELog action,
-      @Param("username") String username,
-      @Param("applicationCode") String applicationCode);
+      @Param("performedBy") String performedBy,
+      @Param("applicationCode") String applicationCode,
+      @Param("affectedUser") String affectedUser,
+      @Param("description") String description);
 }

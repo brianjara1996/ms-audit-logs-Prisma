@@ -30,17 +30,32 @@ public class LogController {
         auditLogRequest.getAction(),
         auditLogRequest.getUsername(),
         auditLogRequest.getApplicationCode(),
+        auditLogRequest.getEntity(),
+        auditLogRequest.getAffectedUser(),
         auditLogRequest.getDescription());
   }
 
   @GetMapping
+  @Operation(summary = "Get logs", description = "Get audit logs with filters")
   public List<Log> getLogs(
+      @RequestParam(required = false) Long auditEventId,
       @RequestParam(required = false) Date from,
       @RequestParam(required = false) Date to,
-      @RequestParam(required = true) String applicationId,
+      @RequestParam(required = false) String entity,
       @RequestParam(required = false) ELog action,
-      @RequestParam(required = true) String username,
-      @RequestParam(required = false) String applicationCode) {
-    return logService.getLogs(from, to, applicationId, action, username, applicationCode);
+      @RequestParam(required = false, name = "performedBy") String performedBy,
+      @RequestParam(required = false) String applicationCode,
+      @RequestParam(required = false) String affectedUser,
+      @RequestParam(required = false) String description) {
+    return logService.getLogs(
+        auditEventId,
+        from,
+        to,
+        entity,
+        action,
+        performedBy,
+        applicationCode,
+        affectedUser,
+        description);
   }
 }

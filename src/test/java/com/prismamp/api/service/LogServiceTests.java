@@ -49,25 +49,43 @@ public class LogServiceTests {
     logReturned.setApplicationCode(applicationCode);
     logReturned.setDescription(description);
     when(logRepository.getLogs(
+            any(Long.class),
             any(Date.class),
             any(Date.class),
             any(String.class),
             any(ELog.class),
+            any(String.class),
+            any(String.class),
             any(String.class),
             any(String.class)))
         .thenReturn(List.of(logReturned));
 
+    Long auditEventId = 1L;
     Date fromDate = new Date(1763000000);
     Date toDate = new Date(1763001000);
-    String applicationId = "";
+    String entity = "";
+    String affectedUser = "";
+    String descriptionFilter = "";
     List<Log> result =
-        logService.getLogs(fromDate, toDate, applicationId, action, username, applicationCode);
+        logService.getLogs(
+            auditEventId,
+            fromDate,
+            toDate,
+            entity,
+            action,
+            username,
+            applicationCode,
+            affectedUser,
+            descriptionFilter);
     verify(logRepository, times(1))
         .getLogs(
+            any(Long.class),
             any(Date.class),
             any(Date.class),
             any(String.class),
             any(ELog.class),
+            any(String.class),
+            any(String.class),
             any(String.class),
             any(String.class));
     Assertions.assertEquals(1, result.size());
@@ -78,7 +96,8 @@ public class LogServiceTests {
 
   @Test
   void testCreateLog() {
-    String applicationId = "";
+    String entity = "user";
+    String affectedUser = "otherUsername";
     ELog action = ELog.INFO;
     String username = "aUsername";
     String applicationCode = "USERS_ADMIN_APP";
@@ -90,7 +109,7 @@ public class LogServiceTests {
     logReturned.setDescription(description);
     when(logRepository.save(any(Log.class))).thenReturn(logReturned);
 
-    logService.createLog(action, username, applicationCode, description);
+    logService.createLog(action, username, applicationCode, entity, affectedUser, description);
     verify(logRepository, times(1)).save(any(Log.class));
   }
 
@@ -110,7 +129,7 @@ public class LogServiceTests {
     RuntimeException exception =
         Assertions.assertThrows(
             BusinessException.class,
-            () -> logService.createLog(action, null, applicationCode, description));
+            () -> logService.createLog(action, null, applicationCode, null, null, description));
     Assertions.assertEquals("Alguno de los campos es null.", exception.getMessage());
     verify(logRepository, times(0)).save(any(Log.class));
   }
