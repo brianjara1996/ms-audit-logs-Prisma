@@ -107,8 +107,6 @@ public class LogServiceTests {
 
   @Test
   void testCreateLog() {
-    String entity = "user";
-    String affectedUser = "otherUsername";
     ELog action = ELog.INFO;
     String username = "aUsername";
     String applicationCode = "USERS_ADMIN_APP";
@@ -120,6 +118,8 @@ public class LogServiceTests {
     logReturned.setDescription(description);
     when(logRepository.save(any(Log.class))).thenReturn(logReturned);
 
+    String entity = "user";
+    String affectedUser = "otherUsername";
     logService.createLog(action, username, applicationCode, entity, affectedUser, description);
     verify(logRepository, times(1)).save(any(Log.class));
   }
