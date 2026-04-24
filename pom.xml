@@ -49,6 +49,11 @@
 			<version>0.11.1</version>
 			<scope>runtime</scope>
 		</dependency>
+		<dependency>
+			<groupId>com.auth0</groupId>
+			<artifactId>java-jwt</artifactId>
+			<version>4.4.0</version>
+		</dependency>
 
 		<!-- Springdoc OpenAPI Starter WebMVC UI: Starter for generating OpenAPI
 		documentation with Swagger UI -->

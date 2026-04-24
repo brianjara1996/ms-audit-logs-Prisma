@@ -6,6 +6,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
 import com.prismamp.api.model.AuditLogRequest;
 import com.prismamp.api.model.AuditLogResponse;
 import com.prismamp.api.model.ELog;
@@ -71,10 +73,10 @@ public class LogControllerTests {
     pageResponse.setTotalPages(1);
     pageResponse.setTotalElements(2L);
     pageResponse.setPageable(new PageResponse.PageableInfo(0, 10));
-    when(logService.getLogs("B007.Admin", null, null, 0, 10)).thenReturn(pageResponse);
+    when(logService.getLogs("B007.Admin", null, null, null, 0, 10)).thenReturn(pageResponse);
 
     ResponseEntity<PageResponse<AuditLogResponse>> response =
-        this.logController.getLogs("Bearer token", "B007.Admin", null, null, 0, 10);
+        this.logController.getLogs(null, "B007.Admin", null, null, 0, 10);
 
     Assertions.assertNotNull(response.getBody());
     Assertions.assertEquals(2, response.getBody().getContent().size());
@@ -82,6 +84,26 @@ public class LogControllerTests {
     Assertions.assertEquals(2L, response.getBody().getTotalElements());
     Assertions.assertEquals(0, response.getBody().getPageable().getPage());
     Assertions.assertEquals(10, response.getBody().getPageable().getSize());
-    verify(logService, times(1)).getLogs("B007.Admin", null, null, 0, 10);
+    verify(logService, times(1)).getLogs("B007.Admin", null, null, null, 0, 10);
+  }
+
+  @Test
+  void testGetLogs_WithToken() {
+    PageResponse<AuditLogResponse> pageResponse = new PageResponse<>();
+    pageResponse.setContent(List.of());
+    pageResponse.setTotalPages(0);
+    pageResponse.setTotalElements(0L);
+    pageResponse.setPageable(new PageResponse.PageableInfo(0, 10));
+    List<String> bankCodes = List.of("APP2", "APP3");
+    String jwtToken =
+        JWT.create().withClaim("memberOfBanks", bankCodes).sign(Algorithm.HMAC256("test-secret"));
+    String authorizationHeader = "Bearer " + jwtToken;
+    when(logService.getLogs("B007.Admin", bankCodes, null, null, 0, 10)).thenReturn(pageResponse);
+
+    ResponseEntity<PageResponse<AuditLogResponse>> response =
+        this.logController.getLogs(authorizationHeader, "B007.Admin", null, null, 0, 10);
+
+    Assertions.assertNotNull(response.getBody());
+    verify(logService, times(1)).getLogs("B007.Admin", bankCodes, null, null, 0, 10);
   }
 }

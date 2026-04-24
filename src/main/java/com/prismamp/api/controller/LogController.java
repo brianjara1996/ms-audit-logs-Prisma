@@ -1,5 +1,7 @@
 package com.prismamp.api.controller;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.prismamp.api.model.AuditLogRequest;
 import com.prismamp.api.model.AuditLogResponse;
 import com.prismamp.api.model.PageResponse;
@@ -8,6 +10,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +43,7 @@ public class LogController {
 
   @GetMapping
   public ResponseEntity<PageResponse<AuditLogResponse>> getLogs(
-      @RequestHeader("Authorization") String token,
+      @RequestHeader(value = "Authorization", required = false) String tokenHeader,
       @RequestParam(required = false) String performedBy,
       @Parameter(
               description =
@@ -64,6 +67,16 @@ public class LogController {
       @Parameter(description = "Number of items per page", example = "10")
           @RequestParam(defaultValue = "10")
           Integer size) {
-    return ResponseEntity.ok(logService.getLogs(performedBy, startDate, endDate, page, size));
+    String token = tokenHeader != null ? tokenHeader.replace("Bearer ", "") : null;
+
+    List<String> bankCodes = null;
+
+    if (token != null && !token.isBlank()) {
+      DecodedJWT jwt = JWT.decode(token);
+      bankCodes = jwt.getClaim("memberOfBanks").asList(String.class);
+    }
+
+    return ResponseEntity.ok(
+        logService.getLogs(performedBy, bankCodes, startDate, endDate, page, size));
   }
 }

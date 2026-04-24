@@ -21,6 +21,7 @@ public class LogService {
 
   public PageResponse<AuditLogResponse> getLogs(
       String performedBy,
+      List<String> bankCodes,
       LocalDate startDate,
       LocalDate endDate,
       Integer page,
@@ -28,8 +29,18 @@ public class LogService {
     LocalDateTime startDateTime = startDate != null ? startDate.atStartOfDay() : null;
     LocalDateTime endDateTime = endDate != null ? endDate.atTime(23, 59, 59) : null;
 
+    if (bankCodes != null && bankCodes.isEmpty()) {
+      PageResponse<AuditLogResponse> emptyPageResponse = new PageResponse<>();
+      emptyPageResponse.setContent(List.of());
+      emptyPageResponse.setTotalPages(0);
+      emptyPageResponse.setTotalElements(0L);
+      emptyPageResponse.setPageable(new PageResponse.PageableInfo(page, size));
+      return emptyPageResponse;
+    }
+
     Page<Log> logsPage =
-        logRepository.getLogs(performedBy, startDateTime, endDateTime, PageRequest.of(page, size));
+        logRepository.getLogs(
+            performedBy, bankCodes, startDateTime, endDateTime, PageRequest.of(page, size));
 
     List<AuditLogResponse> content =
         logsPage.getContent().stream().map(this::toAuditLogResponse).toList();

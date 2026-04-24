@@ -61,16 +61,24 @@ public class LogServiceTests {
     logReturned.setDescription(description);
     when(logRepository.getLogs(
             any(String.class),
+            any(List.class),
             any(LocalDateTime.class),
             any(LocalDateTime.class),
             any(PageRequest.class)))
         .thenReturn(new PageImpl<>(List.of(logReturned), PageRequest.of(0, 10), 1));
 
     PageResponse<AuditLogResponse> result =
-        logService.getLogs("aUsername", LocalDate.now().minusDays(1), LocalDate.now(), 0, 10);
+        logService.getLogs(
+            "aUsername",
+            List.of("APP2", "APP3"),
+            LocalDate.now().minusDays(1),
+            LocalDate.now(),
+            0,
+            10);
     verify(logRepository, times(1))
         .getLogs(
             any(String.class),
+            any(List.class),
             any(LocalDateTime.class),
             any(LocalDateTime.class),
             any(PageRequest.class));
@@ -78,6 +86,23 @@ public class LogServiceTests {
     Assertions.assertEquals("INFO", result.getContent().getFirst().getActionId());
     Assertions.assertEquals(username, result.getContent().getFirst().getPerformedBy());
     Assertions.assertEquals(applicationCode, result.getContent().getFirst().getApplicationCode());
+  }
+
+  @Test
+  void testGetLogs_WithEmptyBankCodes() {
+    PageResponse<AuditLogResponse> result =
+        logService.getLogs(
+            "aUsername", List.of(), LocalDate.now().minusDays(1), LocalDate.now(), 0, 10);
+
+    Assertions.assertEquals(0, result.getContent().size());
+    Assertions.assertEquals(0L, result.getTotalElements());
+    verify(logRepository, times(0))
+        .getLogs(
+            any(String.class),
+            any(List.class),
+            any(LocalDateTime.class),
+            any(LocalDateTime.class),
+            any(PageRequest.class));
   }
 
   @Test
