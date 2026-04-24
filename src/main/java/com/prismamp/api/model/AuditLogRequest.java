@@ -15,5 +15,7 @@ public class AuditLogRequest {
   ELog action;
   String username;
   String applicationCode;
+  String entity;
+  String affectedUser;
   String description;
 }

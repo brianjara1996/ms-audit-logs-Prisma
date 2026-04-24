@@ -1,9 +1,10 @@
 package com.prismamp.api.repository;
 
-import com.prismamp.api.model.ELog;
 import com.prismamp.api.repository.model.Log;
-import java.sql.Date;
+import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,21 +15,16 @@ public interface LogRepository extends JpaRepository<Log, Long> {
 
   @Query(
       value =
-          "SELECT new com.prismamp.api.repository.model.Log(L.id, L.applicationId, "
-              + "L.timestamp, L.action, L.username, L.applicationCode, L.description) "
-              + "FROM Log L WHERE "
-              + "( :applicationId IS NULL OR L.applicationId = :applicationId) AND"
-              + "( :from IS NULL OR L.timestamp >= :from ) AND "
-              + "( :to IS NULL OR L.timestamp <= :to ) AND "
-              + "( :action IS NULL OR L.action = :action ) AND "
-              + "( :username IS NULL OR L.username = :username ) AND "
-              + "( :applicationCode IS NULL OR L.applicationCode = :applicationCode )",
+          "SELECT L FROM Log L WHERE "
+              + "( :performedBy IS NULL OR L.username = :performedBy ) AND "
+              + "( :bankCodes IS NULL OR L.entity IN :bankCodes ) AND "
+              + "( :startDate IS NULL OR L.timestamp >= :startDate ) AND "
+              + "( :endDate IS NULL OR L.timestamp <= :endDate )",
       nativeQuery = false)
-  List<Log> getLogs(
-      @Param("from") Date from,
-      @Param("to") Date to,
-      @Param("applicationId") String applicationId,
-      @Param("action") ELog action,
-      @Param("username") String username,
-      @Param("applicationCode") String applicationCode);
+  Page<Log> getLogs(
+      @Param("performedBy") String performedBy,
+      @Param("bankCodes") List<String> bankCodes,
+      @Param("startDate") LocalDateTime startDate,
+      @Param("endDate") LocalDateTime endDate,
+      Pageable pageable);
 }
