@@ -8,8 +8,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -66,30 +64,6 @@ public class LogController {
       @Parameter(description = "Number of items per page", example = "10")
           @RequestParam(defaultValue = "10")
           Integer size) {
-    AuditLogResponse audit1 = new AuditLogResponse();
-    audit1.setAuditEventId(11L);
-    audit1.setEventDate(LocalDateTime.now());
-    audit1.setActionId("ACTION_AUDIT");
-    audit1.setApplicationCode("APPLICATION_CODE");
-    audit1.setDescription("Audit log description");
-    audit1.setEntity("B000007");
-    audit1.setPerformedBy("B007.Admin");
-    audit1.setAffectedUser("B007.User");
-
-    AuditLogResponse audit2 = new AuditLogResponse();
-    audit2.setAuditEventId(22L);
-    audit2.setEventDate(LocalDateTime.now());
-    audit2.setActionId("ACTION_AUDIT");
-    audit2.setApplicationCode("APPLICATION_CODE");
-    audit2.setDescription("Audit log description");
-    audit2.setPerformedBy("B007.Admin");
-
-    PageResponse<AuditLogResponse> pageResponse = new PageResponse<>();
-    pageResponse.setContent(List.of(audit1, audit2));
-    pageResponse.setTotalPages(1);
-    pageResponse.setTotalElements(2L);
-    PageResponse.PageableInfo pageInfo = new PageResponse.PageableInfo(page, size);
-    pageResponse.setPageable(pageInfo);
-    return ResponseEntity.ok(pageResponse);
+    return ResponseEntity.ok(logService.getLogs(performedBy, startDate, endDate, page, size));
   }
 }

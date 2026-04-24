@@ -6,15 +6,20 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.prismamp.api.exception.BusinessException;
+import com.prismamp.api.model.AuditLogResponse;
 import com.prismamp.api.model.ELog;
+import com.prismamp.api.model.PageResponse;
 import com.prismamp.api.repository.LogRepository;
 import com.prismamp.api.repository.model.Log;
-import java.sql.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -43,55 +48,36 @@ public class LogServiceTests {
     String username = "aUsername";
     String applicationCode = "USERS_ADMIN_APP";
     String description = "Obtener grupos";
+    String entity = "B000007";
+    String affectedUser = "B007.User";
     Log logReturned = new Log();
+    logReturned.setId(1L);
+    logReturned.setTimestamp(LocalDateTime.now());
     logReturned.setAction(action);
     logReturned.setUsername(username);
     logReturned.setApplicationCode(applicationCode);
+    logReturned.setEntity(entity);
+    logReturned.setAffectedUser(affectedUser);
     logReturned.setDescription(description);
     when(logRepository.getLogs(
-            any(Long.class),
-            any(Date.class),
-            any(Date.class),
             any(String.class),
-            any(ELog.class),
-            any(String.class),
-            any(String.class),
-            any(String.class),
-            any(String.class)))
-        .thenReturn(List.of(logReturned));
+            any(LocalDateTime.class),
+            any(LocalDateTime.class),
+            any(PageRequest.class)))
+        .thenReturn(new PageImpl<>(List.of(logReturned), PageRequest.of(0, 10), 1));
 
-    Long auditEventId = 1L;
-    Date fromDate = new Date(1763000000);
-    Date toDate = new Date(1763001000);
-    String entity = "";
-    String affectedUser = "";
-    String descriptionFilter = "";
-    List<Log> result =
-        logService.getLogs(
-            auditEventId,
-            fromDate,
-            toDate,
-            entity,
-            action,
-            username,
-            applicationCode,
-            affectedUser,
-            descriptionFilter);
+    PageResponse<AuditLogResponse> result =
+        logService.getLogs("aUsername", LocalDate.now().minusDays(1), LocalDate.now(), 0, 10);
     verify(logRepository, times(1))
         .getLogs(
-            any(Long.class),
-            any(Date.class),
-            any(Date.class),
             any(String.class),
-            any(ELog.class),
-            any(String.class),
-            any(String.class),
-            any(String.class),
-            any(String.class));
-    Assertions.assertEquals(1, result.size());
-    Assertions.assertEquals(action, result.getFirst().getAction());
-    Assertions.assertEquals(username, result.getFirst().getUsername());
-    Assertions.assertEquals(applicationCode, result.getFirst().getApplicationCode());
+            any(LocalDateTime.class),
+            any(LocalDateTime.class),
+            any(PageRequest.class));
+    Assertions.assertEquals(1, result.getContent().size());
+    Assertions.assertEquals("INFO", result.getContent().getFirst().getActionId());
+    Assertions.assertEquals(username, result.getContent().getFirst().getPerformedBy());
+    Assertions.assertEquals(applicationCode, result.getContent().getFirst().getApplicationCode());
   }
 
   @Test

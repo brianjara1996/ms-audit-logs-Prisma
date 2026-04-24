@@ -4,13 +4,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.prismamp.api.model.AuditLogRequest;
 import com.prismamp.api.model.AuditLogResponse;
 import com.prismamp.api.model.ELog;
 import com.prismamp.api.model.PageResponse;
 import com.prismamp.api.service.LogService;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +66,13 @@ public class LogControllerTests {
 
   @Test
   void testGetLogs() {
+    PageResponse<AuditLogResponse> pageResponse = new PageResponse<>();
+    pageResponse.setContent(List.of(new AuditLogResponse(), new AuditLogResponse()));
+    pageResponse.setTotalPages(1);
+    pageResponse.setTotalElements(2L);
+    pageResponse.setPageable(new PageResponse.PageableInfo(0, 10));
+    when(logService.getLogs("B007.Admin", null, null, 0, 10)).thenReturn(pageResponse);
+
     ResponseEntity<PageResponse<AuditLogResponse>> response =
         this.logController.getLogs("Bearer token", "B007.Admin", null, null, 0, 10);
 
@@ -74,6 +82,6 @@ public class LogControllerTests {
     Assertions.assertEquals(2L, response.getBody().getTotalElements());
     Assertions.assertEquals(0, response.getBody().getPageable().getPage());
     Assertions.assertEquals(10, response.getBody().getPageable().getSize());
-    verifyNoInteractions(logService);
+    verify(logService, times(1)).getLogs("B007.Admin", null, null, 0, 10);
   }
 }
